@@ -8,7 +8,7 @@ namespace ExpressHotel.Application.Models.Room
     public class DtoRoomForCreating
     {
         public string Name { get; set; } = null!;
-        public SqlMoney Price { get; set; }
+        public decimal Price { get; set; }
         public Guid HotelId { get; set; }
     }
 }

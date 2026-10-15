@@ -1,4 +1,4 @@
-﻿using ExpressHotel.Domain.Events;
+﻿using ExpressHotel.Domain;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -12,23 +12,21 @@ namespace ExpressHotel.Domain.Entities
     {
         [Key]
         [Required]
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public Guid Id { get; set; }
         [Required]
-        [MaxLength(40)]
-        [Column(TypeName = "varchar(40)")]
+        [MaxLength(100)]
         public string Name { get; set; } = null!;
-        private SqlMoney _price = 0;
+        private decimal _price = 0;
         [Required]
-        public SqlMoney Price { get => _price; set
+        public decimal Price { get => _price; set
             {
                 if (value > 0) _price = value;
-                else throw new ForbiddenOperationException();
+                else throw new InvalidOperationException();
             }
         }
         [Required]
-        [ForeignKey(nameof(Hotel))]
-        public Guid HotelId { get; set; }
+        public Guid? HotelId { get; set; }
         public Hotel? Hotel { get; set; }
+        public ICollection<ReservationRoom> ReservationRooms { get; set; } = null!;
     }
 }

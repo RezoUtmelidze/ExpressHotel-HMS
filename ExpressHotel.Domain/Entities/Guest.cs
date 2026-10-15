@@ -6,5 +6,6 @@ namespace ExpressHotel.Domain.Entities
 {
     public class Guest : Person
     {
+        public string UserId { get; set; } = null!;
     }
 }

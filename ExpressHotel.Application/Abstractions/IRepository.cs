@@ -9,8 +9,8 @@ namespace ExpressHotel.Application.Abstractions
     {
         Task<(IEnumerable<T> Items, int Quantity)> GetAllAsync(
             Expression<Func<T, bool>> filter = null!,
-            int? PageNumber = null,
-            int? PageSize = null,
+            int? pageNumber = null,
+            int? pageSize = null,
             Expression<Func<T, object>> orderBy = null!,
             bool ascending = true,
             CancellationToken cancellationToken = default,
@@ -18,11 +18,11 @@ namespace ExpressHotel.Application.Abstractions
             params Expression<Func<T, object>>[] includes);
         Task<T?> GetAsync(
             Expression<Func<T, bool>> filter,
-            bool tacking = true,
+            bool tracking = true,
             CancellationToken cancellationToken = default,
-            Func<IQueryable<T>, IQueryable<T>>? include = null);
+            Expression<Func<T, object>>? include = null);
         Task AddAsync(T entity);
-        Task<bool> SaveAsync(CancellationToken cancellationToken = default);
+        Task<int> SaveAsync(CancellationToken cancellationToken = default);
         void Remove(T entity);
         void RemoveRange(IEnumerable<T> entities);
         void Update(T entity);

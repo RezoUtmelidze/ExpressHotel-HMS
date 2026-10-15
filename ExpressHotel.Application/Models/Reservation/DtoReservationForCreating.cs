@@ -9,6 +9,7 @@ namespace ExpressHotel.Application.Models.Reservation
     {
         public DateTime CheckInDate { get; set; }
         public DateTime CheckOutDate { get; set; }
-        public Guid GuestId { get; set; }
+        public string GuestUserId { get; set; } = null!;
+        public IEnumerable<Guid> RoomIds { get; set; } = null!;
     }
 }

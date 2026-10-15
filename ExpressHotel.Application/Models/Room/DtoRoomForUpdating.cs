@@ -10,7 +10,6 @@ namespace ExpressHotel.Application.Models.Room
     {
         public Guid Id { get; set; }
         public string? Name { get; set; }
-        public SqlMoney? Price { get; set; }
-        public Guid? HotelId { get; set; }
+        public decimal? Price { get; set; }
     }
 }

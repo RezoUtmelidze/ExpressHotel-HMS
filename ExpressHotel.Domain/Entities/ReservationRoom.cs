@@ -9,12 +9,10 @@ namespace ExpressHotel.Domain.Entities
     public class ReservationRoom
     {
         [Required]
-        [ForeignKey(nameof(Reservation))]
         public Guid ReservationId { get; set; }
         [Required]
-        [ForeignKey(nameof(Room))]
         public Guid RoomId { get; set; }
-        public Reservation? Reservation { get; set; }
-        public Room? Room { get; set; }
+        public Reservation Reservation { get; set; } = null!;
+        public Room Room { get; set; } = null!;
     }
 }
