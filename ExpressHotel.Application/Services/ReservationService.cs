@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using ExpressHotel.Application.Contracts;
 using ExpressHotel.Application.Contracts.RepositoryContracts;
 using ExpressHotel.Application.Contracts.ServiceContracts;
 using ExpressHotel.Application.Contracts.ServiceContracts.Security;

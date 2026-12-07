@@ -1,4 +1,4 @@
-﻿using ExpressHotel.Application.Contracts;
+﻿using ExpressHotel.Application.Contracts.ServiceContracts;
 using ExpressHotel.Application.Exceptions;
 using ExpressHotel.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -15,6 +15,19 @@ namespace ExpressHotel.Infrastructure.Services
 
         public WalletService(UserManager<ApplicationUser> userManager) =>
             _userManager = userManager;
+
+        public async Task<decimal> GetBudgetOfUserAsync(string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId))
+                throw new BadRequestException("UserId is required");
+
+            var user = await _userManager.FindByIdAsync(userId);
+
+            if (user == null)
+                throw new NotFoundException("User not found");
+
+            return user.Balance;
+        }
 
         public async Task<bool> IsOverBudgetOfUserAsync(string userId, decimal amount)
         {

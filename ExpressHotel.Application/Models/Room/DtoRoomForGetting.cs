@@ -11,6 +11,7 @@ namespace ExpressHotel.Application.Models.Room
     {
         public Guid Id { get; set; }
         public SqlMoney Price { get; set; }
+        public Guid HotelId { get; set; }
         public DtoHotel? Hotel { get; set; }
         public ICollection<DtoReservationForGetting>? DtoReservations { get; set; }
     }
