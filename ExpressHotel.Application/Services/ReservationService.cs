@@ -51,8 +51,7 @@ namespace ExpressHotel.Application.Services
             if (rooms.Count() != model.RoomIds.Count())
                 throw new NotFoundException("Room(s) not found");
 
-            decimal totalSum = 0;
-            rooms.Select(r => totalSum += r.Price * model.Nights);
+            decimal totalSum = rooms.Sum(r => r.Price * model.Nights);
 
             if (await _walletService.IsOverBudgetOfUserAsync(model.GuestUserId, totalSum))
                 throw new ForbiddenException("Total sum is over user's budget");
