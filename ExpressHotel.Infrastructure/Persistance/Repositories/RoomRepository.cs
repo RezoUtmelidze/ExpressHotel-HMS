@@ -26,5 +26,11 @@ namespace ExpressHotel.Infrastructure.Persistance.Repositories
                 .Where(r => ids.Contains(r.Id));
             return Task.FromResult(query.AsEnumerable());
         }
+
+        public Task<IEnumerable<Room>> GetByHotelId(Guid hotelId)
+        {
+            var rooms = _set.Where(r => r.HotelId == hotelId);
+            return Task.FromResult(rooms.AsEnumerable());
+        }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using ExpressHotel.Application.Contracts.ServiceContracts.Email;
 using ExpressHotel.Application.Models.Email;
+using MailKit;
 using MimeKit;
 using System;
 using System.Collections.Generic;

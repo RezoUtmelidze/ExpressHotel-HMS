@@ -25,6 +25,8 @@ namespace ExpressHotel.Infrastructure.Persistance.Data.Config
 
             builder.Property(r => r.HotelId).IsRequired();
 
+            builder.HasIndex(r => r.HotelId);
+
             builder.HasOne(r => r.Hotel)
                 .WithMany(h => h.Rooms)
                 .HasForeignKey(r => r.HotelId)

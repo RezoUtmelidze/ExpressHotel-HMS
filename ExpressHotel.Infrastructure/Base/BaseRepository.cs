@@ -28,16 +28,16 @@ namespace ExpressHotel.Infrastructure.Base
         public async Task<(IEnumerable<T> Items, int Quantity)> GetAllAsync(Expression<Func<T, bool>> filter = null, int? pageNumber = null, int? pageSize = null, Expression<Func<T, object>> orderBy = null, bool ascending = true, CancellationToken cancellationToken = default, bool tracking = true, params Expression<Func<T, object>>[] includes)
         {
             IQueryable<T> query = _dbSet;
-            if (!tracking) query.AsNoTracking();
-            if (filter != null) query.Where(filter);
-            if (includes != null) foreach (var include in includes) query.Include(include);
+            if (!tracking) query = query.AsNoTracking();
+            if (filter != null) query = query.Where(filter);
+            if (includes != null) foreach (var include in includes) query = query.Include(include);
             int totalCount = await query.CountAsync(cancellationToken);
             if (orderBy != null) query = ascending ? query.OrderBy(orderBy) : query.OrderByDescending(orderBy);
             if (pageNumber.HasValue && pageSize.HasValue)
             {
                 int page = Math.Max(pageNumber.Value, 1);
                 int size = Math.Max(pageSize.Value, 1);
-                query.Skip((page-1) * size).Take(size);
+                query = query.Skip((page-1) * size).Take(size);
             }
             var items = await query.ToListAsync(cancellationToken);
             return (items, totalCount);

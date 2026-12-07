@@ -12,7 +12,7 @@ namespace ExpressHotel.Infrastructure.Persistance.Repositories
     {
         public HotelRepository(ApplicationDbContext context) : base(context)
         {
-
+            
         }
     }
 }

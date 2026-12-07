@@ -116,6 +116,8 @@ namespace ExpressHotel.Infrastructure.Persistance.Data
                 {
                     Id = SeedIds.AdminUser,
                     UserName = "admin@local",
+                    FirstName = "John",
+                    LastName = "Doe",
                     NormalizedUserName = "ADMIN@LOCAL",
                     Email = "admin@local",
                     NormalizedEmail = "ADMIN@LOCAL",
@@ -133,6 +135,8 @@ namespace ExpressHotel.Infrastructure.Persistance.Data
                 {
                     Id = SeedIds.FrontDeskUser,
                     UserName = "frontdesk@local",
+                    FirstName = "Johnny",
+                    LastName = "Donny",
                     NormalizedUserName = "FRONTDESK@LOCAL",
                     Email = "frontdesk@local",
                     NormalizedEmail = "FRONTDESK@LOCAL",
@@ -171,15 +175,15 @@ namespace ExpressHotel.Infrastructure.Persistance.Data
                 new Reservation
                 {
                     Id = SeedIds.Standard,
-                    CheckInDate = new DateTime(2026, 10, 14),
-                    CheckOutDate = new DateTime(2026, 10, 17),
+                    CheckInDate = new DateTime(2030, 1, 3, 0, 0, 0, DateTimeKind.Utc),
+                    CheckOutDate = new DateTime(2030, 1, 12, 0, 0, 0, DateTimeKind.Utc),
                     GuestUserId = SeedIds.AdminUser
                 },
                 new Reservation
                 {
                     Id = SeedIds.Deluxe,
-                    CheckInDate = new DateTime(2026, 10, 21),
-                    CheckOutDate = new DateTime(2026, 10, 24),
+                    CheckInDate = new DateTime(2030, 1, 4, 0, 0, 0, DateTimeKind.Utc),
+                    CheckOutDate = new DateTime(2030, 1, 16, 0, 0, 0, DateTimeKind.Utc),
                     GuestUserId = SeedIds.FrontDeskUser
                 }
             );

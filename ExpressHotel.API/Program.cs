@@ -53,6 +53,17 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AngularClient", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 #region DATABASE
 builder.Services.AddDbContext<ApplicationDbContext>(options => 
         options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -87,8 +98,8 @@ builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<IRoomService, RoomService>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGeneratorService>();
-builder.Services.AddSingleton<IEmailService, EmailService>();
-builder.Services.AddSingleton<ISmtpClient, SmtpClientWrapper>();
+builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<ISmtpClient, SmtpClientWrapper>();
 #endregion
 
 #region Authentication
@@ -124,6 +135,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 app.UseSwagger();
+
+app.UseHttpsRedirection();
+
+app.UseCors("AngularClient");
 
 app.UseSwaggerUI();
 

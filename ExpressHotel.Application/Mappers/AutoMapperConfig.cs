@@ -19,7 +19,9 @@ namespace ExpressHotel.Application.Mappers
             CreateMap<Hotel, DtoHotel>()
                 .ForMember(dest => dest.DtoRooms, opt => opt.MapFrom(src => src.Rooms))
                 .ReverseMap();
+
             CreateMap<Hotel, DtoHotelForCreating>().ReverseMap();
+
             CreateMap<Reservation, DtoReservationForGetting>()
                 .ForMember(dest => dest.DtoReservationRooms, opt => opt.MapFrom(src => src.ReservationRooms))
                 .ForMember(dest => dest.RoomId, opt => opt.MapFrom(src => src.ReservationRooms != null && src.ReservationRooms.Any() ? (Guid?)src.ReservationRooms.First().RoomId : null))
@@ -47,6 +49,7 @@ namespace ExpressHotel.Application.Mappers
                 .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
 
             CreateMap<DtoRegistrationRequest, Guest>().ReverseMap();
+
             CreateMap<DtoRegistrationRequest, ManagerHotel>().ReverseMap();
         }
     }

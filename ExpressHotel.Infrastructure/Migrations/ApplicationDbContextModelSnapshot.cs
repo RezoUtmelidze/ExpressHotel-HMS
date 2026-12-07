@@ -227,6 +227,14 @@ namespace ExpressHotel.Infrastructure.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
@@ -280,6 +288,8 @@ namespace ExpressHotel.Infrastructure.Migrations
                             ConcurrencyStamp = "22222222-2222-2222-2222-222222222222",
                             Email = "admin@local",
                             EmailConfirmed = true,
+                            FirstName = "John",
+                            LastName = "Doe",
                             LockoutEnabled = false,
                             NormalizedEmail = "ADMIN@LOCAL",
                             NormalizedUserName = "ADMIN@LOCAL",
@@ -296,6 +306,8 @@ namespace ExpressHotel.Infrastructure.Migrations
                             ConcurrencyStamp = "44444444-4444-4444-4444-444444444444",
                             Email = "frontdesk@local",
                             EmailConfirmed = true,
+                            FirstName = "Johnny",
+                            LastName = "Donny",
                             LockoutEnabled = false,
                             NormalizedEmail = "FRONTDESK@LOCAL",
                             NormalizedUserName = "FRONTDESK@LOCAL",
@@ -466,15 +478,15 @@ namespace ExpressHotel.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("a1f2d3c4-5b6e-4789-9abc-0d1e2f3a4b55"),
-                            CheckInDate = new DateTime(2026, 10, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CheckOutDate = new DateTime(2026, 10, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckInDate = new DateTime(2030, 1, 3, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CheckOutDate = new DateTime(2030, 1, 12, 0, 0, 0, 0, DateTimeKind.Utc),
                             GuestUserId = "5637e8f9-4051-4243-4ef0-9011223344ee"
                         },
                         new
                         {
                             Id = new Guid("c2b3a4d5-6e7f-4890-abcd-1e2f3a4b5c66"),
-                            CheckInDate = new DateTime(2026, 10, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CheckOutDate = new DateTime(2026, 10, 24, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckInDate = new DateTime(2030, 1, 4, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CheckOutDate = new DateTime(2030, 1, 16, 0, 0, 0, 0, DateTimeKind.Utc),
                             GuestUserId = "6748f901-5162-4354-5f01-1122334455ff"
                         });
                 });

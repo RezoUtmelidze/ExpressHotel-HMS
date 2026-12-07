@@ -3,6 +3,7 @@ using ExpressHotel.Application.Contracts.RepositoryContracts;
 using ExpressHotel.Application.Contracts.ServiceContracts;
 using ExpressHotel.Application.Exceptions;
 using ExpressHotel.Application.Models.Hotel;
+using ExpressHotel.Application.Models.Room;
 using ExpressHotel.Application.Models.Wrappings;
 using ExpressHotel.Domain.Entities;
 using System;
@@ -91,11 +92,49 @@ namespace ExpressHotel.Application.Services
             };
         }
 
+        public async Task<List<DtoHotel>> GetHotelsByLocation(Location location)
+        {
+            Expression<Func<Hotel, bool>> filterRequest = h => (
+                (string.IsNullOrWhiteSpace(location.Country) || h.Country.Contains(location.Country.ToLower())) ||
+                (string.IsNullOrWhiteSpace(location.City) || h.City.Contains(location.City.ToLower())) ||
+                (string.IsNullOrWhiteSpace(location.Adress) || h.Address.Contains(location.Adress.ToLower())));
+
+            var hotels = await _hotelRepository.GetAllAsync(
+                filter: filterRequest,
+                orderBy: h => h.Id,
+                ascending: true,
+                pageNumber: 1,
+                pageSize: 5
+                );
+
+            if (!hotels.Items.Any())
+                return new List<DtoHotel>();
+
+            var response = _mapper.Map<IEnumerable<DtoHotel>>(hotels.Items);
+            return response.ToList();
+        }
+
         public async Task<DtoHotel> GetAsync(Guid id)
         {
+            if (id == Guid.Empty)
+                throw new BadRequestException("Id is required");
             var hotel = await GetHelperAsync(id);
             var dtoHotel = _mapper.Map<DtoHotel>(hotel);
             return dtoHotel;
+        }
+
+        public async Task<DtoRoomForGetting> GetRoomFromHotelAsync(Guid hotelId, Guid roomId)
+        {
+            if (hotelId == Guid.Empty || roomId == Guid.Empty)
+                throw new BadRequestException("Both ids are required");
+            var hotel = await _hotelRepository.GetAsync(h => h.Id == hotelId);
+            if (hotel == null)
+                throw new NotFoundException("Hotel not found");
+            var room = hotel.Rooms.FirstOrDefault(r => r.Id == roomId);
+            if (room == null)
+                throw new NotFoundException("Specified room not found in the hotel");
+            var dtoRoom = _mapper.Map<DtoRoomForGetting>(room);
+            return dtoRoom;
         }
 
         public async Task UpdateAsync(DtoHotelForUpdating model)

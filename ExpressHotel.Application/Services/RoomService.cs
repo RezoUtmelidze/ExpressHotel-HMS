@@ -56,43 +56,19 @@ namespace ExpressHotel.Application.Services
 
         public async Task<DtoFrontResponse<DtoRoomForGetting>> GetAllAsync(DtoFrontRequest request)
         {
-            var rooms = await _roomRepository.GetAllAsync(
-                ascending: request.Ascending,
-                pageNumber: request.PageNumber,
-                pageSize: request.PageSize
-                );
-            if (!rooms.Items.Any())
-                return new DtoFrontResponse<DtoRoomForGetting>()
-                {
-                    Items = Enumerable.Empty<DtoRoomForGetting>(),
-                    TotalCount = 0,
-                    PageNumber = request.PageNumber,
-                    PageSize = request.PageSize
-                };
-            var response = _mapper.Map<IEnumerable<DtoRoomForGetting>>(rooms);
-            return new DtoFrontResponse<DtoRoomForGetting>
+            Expression<Func<Room, object>> orderBy = request.SortBy?.ToLower() switch
             {
-                Items = response,
-                TotalCount = rooms.Quantity,
-                PageNumber = request.PageNumber,
-                PageSize = request.PageSize
+                "id" => room => room.Id,
+                "price" => room => room.Price,
+                "hotelid" => room => room.HotelId,
+                _ => room => room.Id
             };
-        }
-
-        public async Task<DtoFrontResponse<DtoRoomForGetting>> GetAllRoomsByPriceRangeOrAvaliabilityAsync(DtoFrontRequest request, decimal? from = null, decimal? to = null, bool avaliable = false)
-        {
-            var now = DateTime.UtcNow;
-            Expression<Func<Room, bool>> filter = r => (
-            from.HasValue || r.Price >= from) &&
-            (to.HasValue && r.Price <= to) &&
-            (!avaliable || r.ReservationRooms.Any(rm => rm.Reservation.CheckOutDate < DateTime.UtcNow));
 
             var rooms = await _roomRepository.GetAllAsync(
-                filter: filter,
                 ascending: request.Ascending,
                 pageNumber: request.PageNumber,
                 pageSize: request.PageSize,
-                includes: r => r.ReservationRooms
+                orderBy: orderBy
                 );
             if (!rooms.Items.Any())
                 return new DtoFrontResponse<DtoRoomForGetting>()
@@ -110,6 +86,13 @@ namespace ExpressHotel.Application.Services
                 PageNumber = request.PageNumber,
                 PageSize = request.PageSize
             };
+        }
+
+        public async Task<DtoFrontResponse<DtoRoomForGetting>> GetAllFilteredRoomsAsync(DtoRoomFilter filter) 
+        { 
+            var response = await GetAllRoomsByFilter(filter);
+
+            return response;
         }
 
         public async Task<DtoRoomForGetting> GetAsync(Guid id)
@@ -135,6 +118,35 @@ namespace ExpressHotel.Application.Services
             await _roomRepository.SaveAsync();
         }
 
+        public async Task<DtoRoomForGetting> GetRoomUsingHotelId(Guid hotelId, Expression<Func<Room, bool>> predicate)
+        {
+            if (hotelId == Guid.Empty || predicate == null)
+                throw new BadRequestException("Parameters are required");
+            var rooms = await _roomRepository.GetByHotelId(hotelId);
+            if (rooms == null)
+                throw new NotFoundException("Rooms not found");
+            var room = rooms.AsQueryable().Where(predicate);
+            if (room == null)
+                throw new NotFoundException("Room not found");
+            var dtoRoom = _mapper.Map<DtoRoomForGetting>(room);
+            return dtoRoom;
+        }
+
+        public async Task<List<DtoRoomForGetting>> GetRoomsByHotelId(Guid hotelId)
+        {
+            if (hotelId == Guid.Empty)
+                throw new BadRequestException("Hotel ID is required");
+
+            var rooms = await _roomRepository.GetByHotelId(hotelId);
+
+            if (rooms == null || !rooms.Any())
+                throw new NotFoundException("Rooms not found");
+
+            var dtoRooms = _mapper.Map<List<DtoRoomForGetting>>(rooms);
+
+            return dtoRooms;
+        }
+
         #region HELPERS
         private async Task<Room> GetHelperAsync(Guid id)
         {
@@ -144,6 +156,46 @@ namespace ExpressHotel.Application.Services
             if (room is null)
                 throw new NotFoundException("Room not found");
             return room;
+        }
+
+        private async Task<DtoFrontResponse<DtoRoomForGetting>> GetAllRoomsByFilter(DtoRoomFilter filter)
+        {
+            var now = DateTime.UtcNow;
+            Expression<Func<Room, bool>> filterRequest = r => (
+            string.IsNullOrWhiteSpace(filter.HotelCity) || r.Hotel.City.ToLower().Contains(filter.HotelCity.ToLower())) && 
+            (string.IsNullOrWhiteSpace(filter.HotelAddress) || r.Hotel.Address.ToLower().Contains(filter.HotelAddress.ToLower())) &&
+            (string.IsNullOrWhiteSpace(filter.HotelCountry) || r.Hotel.Country.ToLower().Contains(filter.HotelCountry.ToLower())) &&
+            (filter.From.HasValue || r.Price >= filter.From) &&
+            (filter.To.HasValue || r.Price <= filter.To) &&
+            (!filter.HotelRating.HasValue || r.Hotel.Rating == filter.HotelRating) &&
+            (!filter.Avaliable || !r.ReservationRooms.Any(rm =>
+             rm.Reservation.CheckInDate <= now &&
+             rm.Reservation.CheckOutDate > now));
+
+            var rooms = await _roomRepository.GetAllAsync(
+                filter: filterRequest,
+                ascending: filter.FrontRequest.Ascending,
+                pageNumber: filter.FrontRequest.PageNumber,
+                pageSize: filter.FrontRequest.PageSize,
+                includes: r => r.ReservationRooms,
+                orderBy: r => filter.HotelRating.HasValue ? r.Hotel.Rating : r.Id
+                );
+            if (!rooms.Items.Any())
+                return new DtoFrontResponse<DtoRoomForGetting>()
+                {
+                    Items = Enumerable.Empty<DtoRoomForGetting>(),
+                    TotalCount = 0,
+                    PageNumber = filter.FrontRequest.PageNumber,
+                    PageSize = filter.FrontRequest.PageSize
+                };
+            var response = _mapper.Map<IEnumerable<DtoRoomForGetting>>(rooms.Items);
+            return new DtoFrontResponse<DtoRoomForGetting>
+            {
+                Items = response,
+                TotalCount = rooms.Quantity,
+                PageNumber = filter.FrontRequest.PageNumber,
+                PageSize = filter.FrontRequest.PageSize
+            };
         }
         #endregion
     }

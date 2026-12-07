@@ -1,5 +1,7 @@
 ﻿using ExpressHotel.API.Models;
 using ExpressHotel.Application.Exceptions;
+using ExpressHotel.Application.Utility;
+using System.Net;
 using System.Text.Json;
 
 namespace ExpressHotel.API.Middleware
@@ -25,11 +27,11 @@ namespace ExpressHotel.API.Middleware
                 BadRequestException => StatusCodes.Status400BadRequest,
                 NotFoundException => StatusCodes.Status404NotFound,
                 UnauthorizedException => StatusCodes.Status401Unauthorized,
+                ForbiddenException => StatusCodes.Status403Forbidden,
                 _ => StatusCodes.Status500InternalServerError
             };
 
-            var response = new ApiResponse(ex.Message, null, false, statusCode);
-            response.Errors.Add(ex);
+            var response = APIResponseUtility.BuildAPIResponse(ex, (HttpStatusCode)statusCode);
 
             context.Response.ContentType = "application/json";
             context.Response.StatusCode = statusCode;

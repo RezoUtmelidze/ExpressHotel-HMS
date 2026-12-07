@@ -9,5 +9,7 @@ namespace ExpressHotel.Infrastructure.Identity
     public class ApplicationUser : IdentityUser
     {
         public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
+        public string FirstName { get; set; } = null!;
+        public string LastName { get; set; } = null!;
     }
 }

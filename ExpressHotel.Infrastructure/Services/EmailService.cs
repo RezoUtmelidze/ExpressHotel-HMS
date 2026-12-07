@@ -43,9 +43,6 @@ namespace ExpressHotel.Infrastructure.Services
                     request
                     );
 
-                logger.LogInformation("Disconnecting from the server");
-                await client.DisconnectAsync(true);
-
                 string successMessage = $"Successfully sent the message to the recepient: {request.to}";
                 return new SendEmailResponse(true, successMessage);
             }
@@ -53,6 +50,18 @@ namespace ExpressHotel.Infrastructure.Services
             {
                 logger.LogError(ex, $"Failed to send the message to {request.to}: {ex.Message}");
                 return new SendEmailResponse(false, ex.Message, ex);
+            }
+            finally
+            {
+                try
+                {
+                    logger.LogInformation("Disconnecting from the server");
+                    await client.DisconnectAsync(true);
+                }
+                catch (Exception disconnectException)
+                {
+                    logger.LogDebug(disconnectException, "SMTP cleanup failed after the send attempt");
+                }
             }
         }
 
