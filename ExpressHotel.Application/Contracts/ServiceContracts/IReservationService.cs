@@ -9,7 +9,7 @@ using System.Text;
 
 namespace ExpressHotel.Application.Contracts.ServiceContracts
 {
-    public interface IReservationService : IEntityService<DtoReservationForGetting, DtoReservationForCreating, DtoReservationForUpdating>
+    public interface IReservationService : IEntityService<DtoReservationForGetting, DtoBookingRequest, DtoReservationForUpdating>
     {
         Task<DtoFrontResponse<DtoReservationForGetting>> GetAllByHotelAsync(DtoFrontRequest request, Guid hotelId);
         Task<DtoFrontResponse<DtoReservationForGetting>> GetAllByRoomAsync(DtoFrontRequest request, Guid roomId);

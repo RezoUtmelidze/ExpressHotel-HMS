@@ -130,7 +130,7 @@ namespace ExpressHotel.API.Controllers
         [ProducesResponseType<APIResponse>(StatusCodes.Status400BadRequest)]
         [ProducesResponseType<APIResponse>(StatusCodes.Status403Forbidden)]
         [ProducesResponseType<APIResponse>(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<APIResponse>> ReserveRoom(Guid hotelId, [FromBody] DtoReservationForCreating model)
+        public async Task<ActionResult<APIResponse>> ReserveRoom(Guid hotelId, [FromBody] DtoBookingRequest model)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 

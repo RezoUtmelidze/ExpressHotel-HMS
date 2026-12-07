@@ -36,7 +36,7 @@ namespace ExpressHotel.Application.Services
             _mapper = mapper;
         }
 
-        public async Task<Guid> CreateAsync(DtoReservationForCreating model)
+        public async Task<Guid> CreateAsync(DtoBookingRequest model)
         {
             if (model == null)
                 throw new BadRequestException("Model is required");
@@ -52,7 +52,7 @@ namespace ExpressHotel.Application.Services
                 throw new NotFoundException("Room(s) not found");
 
             decimal totalSum = 0;
-            rooms.Select(r => totalSum += r.Price);
+            rooms.Select(r => totalSum += r.Price * model.Nights);
 
             if (await _walletService.IsOverBudgetOfUserAsync(model.GuestUserId, totalSum))
                 throw new ForbiddenException("Total sum is over user's budget");
