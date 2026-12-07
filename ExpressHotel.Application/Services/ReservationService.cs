@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
+using ExpressHotel.Application.Contracts;
 using ExpressHotel.Application.Contracts.RepositoryContracts;
 using ExpressHotel.Application.Contracts.ServiceContracts;
+using ExpressHotel.Application.Contracts.ServiceContracts.Security;
 using ExpressHotel.Application.Exceptions;
 using ExpressHotel.Application.Models.Hotel;
 using ExpressHotel.Application.Models.Reservation;
@@ -9,6 +11,7 @@ using ExpressHotel.Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using System.Net;
 using System.Text;
 
 namespace ExpressHotel.Application.Services
@@ -18,16 +21,19 @@ namespace ExpressHotel.Application.Services
         private readonly IReservationRepository _reservationRepository;
         private readonly IReservationRoomRepository _reservationRoomRepository;
         private readonly IRoomRepository _roomRepository;
+        private readonly IWalletService _walletService;
         private readonly IMapper _mapper;
         public ReservationService(
             IReservationRepository reservationRepository,
             IReservationRoomRepository reservationRoomRepository,
             IRoomRepository roomRepository,
+            IWalletService walletService,
             IMapper mapper)
         {
             _reservationRepository = reservationRepository;
             _reservationRoomRepository = reservationRoomRepository;
             _roomRepository = roomRepository;
+            _walletService = walletService;
             _mapper = mapper;
         }
 
@@ -45,6 +51,12 @@ namespace ExpressHotel.Application.Services
             var rooms = await _roomRepository.GetByIdsWithReservations(model.RoomIds);
             if (rooms.Count() != model.RoomIds.Count())
                 throw new NotFoundException("Room(s) not found");
+
+            decimal totalSum = 0;
+            rooms.Select(r => totalSum += r.Price);
+
+            if (await _walletService.IsOverBudgetOfUserAsync(model.GuestUserId, totalSum))
+                throw new ForbiddenException("Total sum is over user's budget");
             
             foreach(var room in rooms)
             {

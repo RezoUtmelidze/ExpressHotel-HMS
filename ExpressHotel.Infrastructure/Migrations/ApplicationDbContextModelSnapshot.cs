@@ -216,6 +216,9 @@ namespace ExpressHotel.Infrastructure.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
@@ -285,6 +288,7 @@ namespace ExpressHotel.Infrastructure.Migrations
                         {
                             Id = "5637e8f9-4051-4243-4ef0-9011223344ee",
                             AccessFailedCount = 0,
+                            Balance = 1000m,
                             ConcurrencyStamp = "22222222-2222-2222-2222-222222222222",
                             Email = "admin@local",
                             EmailConfirmed = true,
@@ -303,6 +307,7 @@ namespace ExpressHotel.Infrastructure.Migrations
                         {
                             Id = "6748f901-5162-4354-5f01-1122334455ff",
                             AccessFailedCount = 0,
+                            Balance = 1000m,
                             ConcurrencyStamp = "44444444-4444-4444-4444-444444444444",
                             Email = "frontdesk@local",
                             EmailConfirmed = true,

@@ -49,7 +49,7 @@ namespace ExpressHotel.API.Controllers
             string userId;
             if (role == "manager" && request.Email != null)
             {
-                if (User.IsInRole("admin"))
+                if (!User.IsInRole("admin"))
                     return Forbid();
 
                 userId = await _authService.RegisterManagerAsync(request, emailConfirmationUrl, hotelId);
@@ -75,12 +75,12 @@ namespace ExpressHotel.API.Controllers
             return response;
         }
 
-        [HttpGet("confirm-email")]
+        [HttpPost("confirm-email")]
         [ProducesResponseType<APIResponse>(StatusCodes.Status200OK)]
         [ProducesResponseType<APIResponse>(StatusCodes.Status404NotFound)]
         [ProducesResponseType<APIResponse>(StatusCodes.Status400BadRequest)]
         [ProducesResponseType<APIResponse>(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<APIResponse>> ConfirmEmail(DtoEmailConfirmationRequest request)
+        public async Task<ActionResult<APIResponse>> ConfirmEmail([FromQuery] DtoEmailConfirmationRequest request)
         {
             _logger.LogInformation("Proceeding to confirm email");
             await _authService.ConfirmEmailAsync(request.UserId, request.Token);
@@ -89,6 +89,7 @@ namespace ExpressHotel.API.Controllers
         }
 
         [HttpPut("change-email")]
+        [Authorize]
         [ProducesResponseType<APIResponse>(StatusCodes.Status204NoContent)]
         [ProducesResponseType<APIResponse>(StatusCodes.Status404NotFound)]
         [ProducesResponseType<APIResponse>(StatusCodes.Status400BadRequest)]

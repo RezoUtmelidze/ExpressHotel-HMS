@@ -1,5 +1,6 @@
 using AutoMapper;
 using ExpressHotel.API.Middleware;
+using ExpressHotel.Application.Contracts;
 using ExpressHotel.Application.Contracts.RepositoryContracts;
 using ExpressHotel.Application.Contracts.ServiceContracts;
 using ExpressHotel.Application.Contracts.ServiceContracts.Email;
@@ -100,6 +101,7 @@ builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGeneratorService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ISmtpClient, SmtpClientWrapper>();
+builder.Services.AddScoped<IWalletService, WalletService>();
 #endregion
 
 #region Authentication
